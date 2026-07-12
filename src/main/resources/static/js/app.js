@@ -59,6 +59,15 @@ document.addEventListener('DOMContentLoaded', () => {
     // Category Select Grouping Update
     typeIncomeRadio.addEventListener('change', updateFormCategoryOptions);
     typeExpenseRadio.addEventListener('change', updateFormCategoryOptions);
+
+    // Welcome Page Toggle Listeners
+    document.querySelectorAll('.launch-dashboard-btn').forEach(btn => {
+        btn.addEventListener('click', showDashboard);
+    });
+    document.getElementById('nav-home-btn').addEventListener('click', showLandingPage);
+    document.getElementById('nav-dashboard-btn').addEventListener('click', showDashboard);
+    document.getElementById('sidebar-brand-btn').addEventListener('click', showLandingPage);
+    document.getElementById('mobile-brand-btn').addEventListener('click', showLandingPage);
 });
 
 // Toast Notifications
@@ -525,4 +534,30 @@ function escapeHTML(str) {
             '"': '&quot;'
         }[tag] || tag)
     );
+}
+
+// Page View Toggle Functions
+function showDashboard(e) {
+    if (e) e.preventDefault();
+    document.getElementById('landing-view').className = 'view-hidden';
+    document.getElementById('dashboard-view').className = 'app-container view-active';
+    
+    // Active navigation class toggle
+    document.getElementById('nav-home-btn').classList.remove('active');
+    document.getElementById('nav-dashboard-btn').classList.add('active');
+    
+    // Render/re-adjust charts dynamically
+    setTimeout(() => {
+        initCharts();
+    }, 100);
+}
+
+function showLandingPage(e) {
+    if (e) e.preventDefault();
+    document.getElementById('dashboard-view').className = 'app-container view-hidden';
+    document.getElementById('landing-view').className = 'view-active';
+    
+    // Active navigation class toggle
+    document.getElementById('nav-dashboard-btn').classList.remove('active');
+    document.getElementById('nav-home-btn').classList.add('active');
 }

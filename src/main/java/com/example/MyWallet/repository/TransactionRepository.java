@@ -7,5 +7,5 @@ import com.example.mywallet.model.Transaction;
 
 @Repository
 public interface TransactionRepository extends JpaRepository<Transaction, Long> {
-    
+
 }
