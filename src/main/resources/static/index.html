@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MyWallet — Personal Finance Dashboard</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <!-- Background Glow Blobs -->
+    <div class="glow-container">
+        <div class="glow-blob glow-purple"></div>
+        <div class="glow-blob glow-blue"></div>
+        <div class="glow-blob glow-pink"></div>
+    </div>
+
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="brand">
+                <div class="brand-logo">
+                    <i data-lucide="wallet"></i>
+                </div>
+                <h2>MyWallet</h2>
+            </div>
+            <nav class="nav-menu">
+                <a href="#" class="nav-item active">
+                    <i data-lucide="layout-dashboard"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="#" class="nav-item" id="nav-transactions-btn">
+                    <i data-lucide="arrow-left-right"></i>
+                    <span>Transactions</span>
+                </a>
+            </nav>
+            <div class="sidebar-footer">
+                <p>Version 1.0.0</p>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="header">
+                <div class="header-title">
+                    <h1>Dashboard Overview</h1>
+                    <p>Track, analyze, and optimize your personal finances</p>
+                </div>
+                <button class="btn btn-primary" id="add-transaction-btn">
+                    <i data-lucide="plus"></i>
+                    <span>Add Transaction</span>
+                </button>
+            </header>
+
+            <!-- Cards Grid -->
+            <section class="stats-grid">
+                <!-- Total Balance -->
+                <div class="stat-card balance-card">
+                    <div class="card-glow"></div>
+                    <div class="card-header">
+                        <span class="card-label">Total Balance</span>
+                        <div class="card-icon"><i data-lucide="scale"></i></div>
+                    </div>
+                    <div class="card-value" id="total-balance">Rs. 0.00</div>
+                    <div class="card-trend text-neutral" id="balance-trend">
+                        Active Cashflow
+                    </div>
+                </div>
+
+                <!-- Total Income -->
+                <div class="stat-card income-card">
+                    <div class="card-glow"></div>
+                    <div class="card-header">
+                        <span class="card-label">Total Income</span>
+                        <div class="card-icon"><i data-lucide="trending-up"></i></div>
+                    </div>
+                    <div class="card-value" id="total-income">Rs. 0.00</div>
+                    <div class="card-trend text-success">
+                        <i data-lucide="arrow-up-right"></i>
+                        <span id="income-count">0 items</span>
+                    </div>
+                </div>
+
+                <!-- Total Expense -->
+                <div class="stat-card expense-card">
+                    <div class="card-glow"></div>
+                    <div class="card-header">
+                        <span class="card-label">Total Expense</span>
+                        <div class="card-icon"><i data-lucide="trending-down"></i></div>
+                    </div>
+                    <div class="card-value" id="total-expense">Rs. 0.00</div>
+                    <div class="card-trend text-danger">
+                        <i data-lucide="arrow-down-left"></i>
+                        <span id="expense-count">0 items</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Charts Section -->
+            <section class="charts-section">
+                <!-- Cashflow Chart -->
+                <div class="chart-container glass-panel">
+                    <h3 class="panel-title">Cashflow Trend</h3>
+                    <div class="chart-wrapper">
+                        <canvas id="cashflowChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Category Chart -->
+                <div class="chart-container glass-panel">
+                    <h3 class="panel-title">Expense Categories</h3>
+                    <div class="chart-wrapper">
+                        <canvas id="categoryChart"></canvas>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Recent Transactions List -->
+            <section class="transactions-section glass-panel">
+                <div class="panel-header">
+                    <h3 class="panel-title">Recent Transactions</h3>
+                    
+                    <!-- Search & Filters -->
+                    <div class="filters-container">
+                        <div class="search-box">
+                            <i data-lucide="search"></i>
+                            <input type="text" id="search-input" placeholder="Search description...">
+                        </div>
+                        <select id="type-filter" class="form-select">
+                            <option value="ALL">All Types</option>
+                            <option value="INCOME">Income</option>
+                            <option value="EXPENSE">Expense</option>
+                        </select>
+                        <select id="category-filter" class="form-select">
+                            <option value="ALL">All Categories</option>
+                            <option value="Salary">Salary</option>
+                            <option value="Freelance">Freelance</option>
+                            <option value="Food">Food</option>
+                            <option value="Transport">Transport</option>
+                            <option value="Rent">Rent</option>
+                            <option value="Utilities">Utilities</option>
+                            <option value="Entertainment">Entertainment</option>
+                            <option value="Shopping">Shopping</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Transactions Table -->
+                <div class="table-wrapper">
+                    <table class="transactions-table">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Description</th>
+                                <th>Category</th>
+                                <th>Type</th>
+                                <th>Amount</th>
+                                <th class="text-right">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="transactions-body">
+                            <!-- Populated dynamically via JS -->
+                            <tr class="placeholder-row">
+                                <td colspan="6" class="text-center text-muted">
+                                    <div class="spinner-container">
+                                        <div class="spinner"></div>
+                                        <span>Loading transactions...</span>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Slide-in Drawer Modal for Add/Edit Transaction -->
+    <div class="modal-backdrop" id="transaction-modal">
+        <div class="modal-content glass-panel">
+            <div class="modal-header">
+                <h2 id="modal-title">Add Transaction</h2>
+                <button class="btn-close" id="modal-close-btn">
+                    <i data-lucide="x"></i>
+                </button>
+            </div>
+            
+            <form id="transaction-form" class="modal-form">
+                <!-- Transaction Type Toggle -->
+                <div class="form-group">
+                    <label class="form-label">Type</label>
+                    <div class="type-toggle-container">
+                        <input type="radio" name="type" id="type-income" value="INCOME">
+                        <label for="type-income" class="toggle-btn toggle-income">
+                            <i data-lucide="trending-up"></i>
+                            Income
+                        </label>
+                        
+                        <input type="radio" name="type" id="type-expense" value="EXPENSE" checked>
+                        <label for="type-expense" class="toggle-btn toggle-expense">
+                            <i data-lucide="trending-down"></i>
+                            Expense
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Description -->
+                <div class="form-group">
+                    <label for="form-description" class="form-label">Description</label>
+                    <input type="text" id="form-description" required class="form-input" placeholder="e.g. Weekly Groceries">
+                </div>
+
+                <!-- Amount & Date (Grid) -->
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="form-amount" class="form-label">Amount (Rs.)</label>
+                        <input type="number" id="form-amount" step="0.01" min="0.01" required class="form-input" placeholder="0.00">
+                    </div>
+                    <div class="form-group">
+                        <label for="form-date" class="form-label">Date</label>
+                        <input type="date" id="form-date" required class="form-input">
+                    </div>
+                </div>
+
+                <!-- Category -->
+                <div class="form-group">
+                    <label for="form-category" class="form-label">Category</label>
+                    <select id="form-category" required class="form-input">
+                        <option value="" disabled selected>Select category...</option>
+                        <!-- Dynamic options based on type -->
+                        <optgroup label="Income Categories" id="income-opts">
+                            <option value="Salary">Salary</option>
+                            <option value="Freelance">Freelance</option>
+                            <option value="Investments">Investments</option>
+                            <option value="Other">Other</option>
+                        </optgroup>
+                        <optgroup label="Expense Categories" id="expense-opts">
+                            <option value="Food">Food</option>
+                            <option value="Transport">Transport</option>
+                            <option value="Rent">Rent</option>
+                            <option value="Utilities">Utilities</option>
+                            <option value="Entertainment">Entertainment</option>
+                            <option value="Shopping">Shopping</option>
+                            <option value="Other">Other</option>
+                        </optgroup>
+                    </select>
+                </div>
+
+                <!-- Hidden Input for Edit Mode ID -->
+                <input type="hidden" id="form-id">
+
+                <!-- Submit Button -->
+                <div class="form-actions">
+                    <button type="button" class="btn btn-outline" id="form-cancel-btn">Cancel</button>
+                    <button type="submit" class="btn btn-primary">
+                        <i data-lucide="check"></i>
+                        <span id="form-submit-text">Save Transaction</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Notification Toast -->
+    <div id="toast" class="toast hidden">
+        <i data-lucide="info" id="toast-icon"></i>
+        <span id="toast-message">Action completed successfully.</span>
+    </div>
+
+    <!-- Custom Script -->
+    <script src="js/app.js"></script>
+</body>
+</html>
