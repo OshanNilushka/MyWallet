@@ -42,8 +42,14 @@ document.addEventListener('DOMContentLoaded', () => {
     // Set default date to today
     formDate.value = new Date().toISOString().split('T')[0];
     
-    // Load Data
-    fetchTransactions();
+    // Check session on load
+    const user = getCurrentUser();
+    if (user) {
+        showDashboard();
+        fetchTransactions();
+    } else {
+        showLandingPage();
+    }
     
     // Event Listeners
     addTransactionBtn.addEventListener('click', () => openModal(false));
@@ -59,6 +65,22 @@ document.addEventListener('DOMContentLoaded', () => {
     // Category Select Grouping Update
     typeIncomeRadio.addEventListener('change', updateFormCategoryOptions);
     typeExpenseRadio.addEventListener('change', updateFormCategoryOptions);
+
+    // Welcome Page Toggle Listeners
+    document.querySelectorAll('.launch-dashboard-btn').forEach(btn => {
+        btn.addEventListener('click', showDashboard);
+    });
+    document.getElementById('nav-home-btn').addEventListener('click', showLandingPage);
+    document.getElementById('nav-dashboard-btn').addEventListener('click', showDashboard);
+    document.getElementById('sidebar-brand-btn').addEventListener('click', showLandingPage);
+    document.getElementById('mobile-brand-btn').addEventListener('click', showLandingPage);
+
+    // Auth Form & Link Listeners
+    document.getElementById('login-form').addEventListener('submit', handleLogin);
+    document.getElementById('register-form').addEventListener('submit', handleRegister);
+    document.getElementById('go-to-register-btn').addEventListener('click', showRegisterView);
+    document.getElementById('go-to-login-btn').addEventListener('click', showLoginView);
+    document.getElementById('nav-logout-btn').addEventListener('click', handleLogout);
 });
 
 // Toast Notifications
@@ -91,8 +113,11 @@ function showToast(message, type = 'success') {
 
 // Fetch Transactions from API
 async function fetchTransactions() {
+    const user = getCurrentUser();
+    if (!user) return;
+    
     try {
-        const response = await fetch(API_BASE_URL);
+        const response = await fetch(`${API_BASE_URL}?username=${encodeURIComponent(user)}`);
         if (!response.ok) throw new Error('Failed to fetch transactions.');
         transactions = await response.json();
         
@@ -289,13 +314,19 @@ async function handleFormSubmit(e) {
     
     const id = formId.value;
     const type = typeIncomeRadio.checked ? 'INCOME' : 'EXPENSE';
+    const user = getCurrentUser();
+    if (!user) {
+        showToast('Please login first.', 'error');
+        return;
+    }
     
     const payload = {
         description: formDescription.value.trim(),
         amount: parseFloat(formAmount.value),
         type: type,
         category: formCategory.value,
-        date: formDate.value
+        date: formDate.value,
+        username: user
     };
     
     const isEdit = id !== '';
@@ -525,4 +556,147 @@ function escapeHTML(str) {
             '"': '&quot;'
         }[tag] || tag)
     );
+}
+
+// Session Helpers
+function getCurrentUser() {
+    return localStorage.getItem('mywallet_user');
+}
+
+// Page View Toggle Functions
+function showDashboard(e) {
+    if (e) e.preventDefault();
+    
+    const user = getCurrentUser();
+    if (!user) {
+        showLoginView();
+        return;
+    }
+    
+    hideAllViews();
+    document.getElementById('dashboard-view').className = 'app-container view-active';
+    document.getElementById('dashboard-user-greeting').textContent = `Welcome back, ${user}`;
+    
+    // Active navigation class toggle
+    document.getElementById('nav-home-btn').classList.remove('active');
+    document.getElementById('nav-dashboard-btn').classList.add('active');
+    
+    // Render/re-adjust charts dynamically
+    setTimeout(() => {
+        initCharts();
+    }, 100);
+}
+
+function showLandingPage(e) {
+    if (e) e.preventDefault();
+    hideAllViews();
+    document.getElementById('landing-view').className = 'view-active';
+    
+    // Active navigation class toggle
+    document.getElementById('nav-dashboard-btn').classList.remove('active');
+    document.getElementById('nav-home-btn').classList.add('active');
+}
+
+function showLoginView(e) {
+    if (e) e.preventDefault();
+    hideAllViews();
+    document.getElementById('login-view').className = 'view-active auth-view';
+}
+
+function showRegisterView(e) {
+    if (e) e.preventDefault();
+    hideAllViews();
+    document.getElementById('register-view').className = 'view-active auth-view';
+}
+
+function hideAllViews() {
+    document.getElementById('landing-view').className = 'view-hidden';
+    document.getElementById('dashboard-view').className = 'app-container view-hidden';
+    document.getElementById('login-view').className = 'view-hidden auth-view';
+    document.getElementById('register-view').className = 'view-hidden auth-view';
+}
+
+// Auth Submit Handlers
+async function handleLogin(e) {
+    e.preventDefault();
+    const usernameInput = document.getElementById('login-username').value.trim();
+    const passwordInput = document.getElementById('login-password').value;
+    
+    try {
+        const response = await fetch('/api/auth/login', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ username: usernameInput, password: passwordInput })
+        });
+        
+        if (!response.ok) {
+            const errText = await response.text();
+            throw new Error(errText || 'Invalid credentials');
+        }
+        
+        const user = await response.json();
+        localStorage.setItem('mywallet_user', user.username);
+        localStorage.setItem('mywallet_email', user.email);
+        
+        showToast(`Welcome back, ${user.username}!`);
+        document.getElementById('login-form').reset();
+        
+        showDashboard();
+        fetchTransactions();
+    } catch (error) {
+        console.error('Error logging in:', error);
+        showToast(error.message || 'Login failed. Please try again.', 'error');
+    }
+}
+
+async function handleRegister(e) {
+    e.preventDefault();
+    const usernameInput = document.getElementById('register-username').value.trim();
+    const emailInput = document.getElementById('register-email').value.trim();
+    const passwordInput = document.getElementById('register-password').value;
+    const confirmInput = document.getElementById('register-confirm').value;
+    
+    if (passwordInput.length < 6) {
+        showToast('Password must be at least 6 characters.', 'error');
+        return;
+    }
+    
+    if (passwordInput !== confirmInput) {
+        showToast('Passwords do not match.', 'error');
+        return;
+    }
+    
+    try {
+        const response = await fetch('/api/auth/register', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ username: usernameInput, email: emailInput, password: passwordInput })
+        });
+        
+        if (!response.ok) {
+            const errText = await response.text();
+            throw new Error(errText || 'Registration failed');
+        }
+        
+        showToast('Registration successful! Please login.');
+        document.getElementById('register-form').reset();
+        showLoginView();
+    } catch (error) {
+        console.error('Error registering:', error);
+        showToast(error.message || 'Registration failed. Try a different username/email.', 'error');
+    }
+}
+
+function handleLogout(e) {
+    if (e) e.preventDefault();
+    localStorage.removeItem('mywallet_user');
+    localStorage.removeItem('mywallet_email');
+    showToast('Logged out successfully.');
+    
+    // Clear dynamic states
+    transactions = [];
+    updateStats();
+    filterAndRender();
+    
+    showLandingPage();
 }
