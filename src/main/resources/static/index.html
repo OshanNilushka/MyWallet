@@ -7,7 +7,7 @@
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Nunito:wght@600;700;800;900&family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
     <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
     <!-- Chart.js -->
@@ -23,23 +23,147 @@
         <div class="glow-blob glow-pink"></div>
     </div>
 
-    <div class="app-container">
+    <!-- VIEW 1: Beautiful Welcome Landing Page -->
+    <div id="landing-view" class="view-active">
+        <header class="landing-header">
+            <div class="brand">
+                <div class="brand-logo-container">
+                    <svg viewBox="0 0 200 200" class="brand-logo-svg" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <linearGradient id="logoLightBlue1" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#7dd3fc" />
+                                <stop offset="50%" stop-color="#38bdf8" />
+                                <stop offset="100%" stop-color="#0284c7" />
+                            </linearGradient>
+                            <linearGradient id="logoDarkBlue1" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#0284c7" />
+                                <stop offset="100%" stop-color="#1d4ed8" />
+                            </linearGradient>
+                            <filter id="logoShadow1" x="-20%" y="-20%" width="140%" height="140%">
+                                <feDropShadow dx="-2" dy="4" stdDeviation="6" flood-color="#000" flood-opacity="0.3"/>
+                            </filter>
+                        </defs>
+                        <!-- Dark blue bottom-right shape -->
+                        <path d="M 100,65 C 100,65 135,65 135,100 C 135,125 115,145 90,145 C 65,145 45,125 45,100 L 45,65 Z" fill="url(#logoDarkBlue1)" transform="rotate(-45 90 105)" />
+                        <!-- Light blue top-left shape -->
+                        <path d="M 90,45 C 115,45 135,65 135,90 C 135,115 115,135 90,135 L 55,135 C 55,135 55,100 55,100 C 55,75 75,45 90,45 Z" fill="url(#logoLightBlue1)" transform="rotate(-45 90 90)" filter="url(#logoShadow1)" />
+                    </svg>
+                </div>
+                <h2>MyWallet</h2>
+            </div>
+            <button class="btn btn-outline launch-dashboard-btn">Launch Dashboard</button>
+        </header>
+
+        <section class="hero-section">
+            <div class="hero-content">
+                <span class="hero-badge"><i data-lucide="sparkles"></i> The Future of Personal Finance</span>
+                <h1 class="hero-title">Smart Wealth Management, <span>Made Beautiful.</span></h1>
+                <p class="hero-description">
+                    Take full control of your cashflow. Track incomes, organize expenses, analyze interactive category metrics, and build your savings with high-precision financial accuracy.
+                </p>
+                <div class="hero-actions">
+                    <button class="btn btn-primary btn-lg launch-dashboard-btn">
+                        <span>Launch App Dashboard</span>
+                        <i data-lucide="arrow-right"></i>
+                    </button>
+                    <a href="#features-anchor" class="btn btn-outline btn-lg">Explore Features</a>
+                </div>
+            </div>
+
+            <!-- Interactive Mockup Card -->
+            <div class="hero-visual">
+                <div class="mockup-card glass-panel">
+                    <div class="mockup-header">
+                        <div class="mockup-chip"></div>
+                        <div class="brand-logo-container small">
+                            <svg viewBox="0 0 200 200" width="30" height="30" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M 100,65 C 100,65 135,65 135,100 C 135,125 115,145 90,145 C 65,145 45,125 45,100 L 45,65 Z" fill="url(#logoDarkBlue1)" transform="rotate(-45 90 105)" />
+                                <path d="M 90,45 C 115,45 135,65 135,90 C 135,115 115,135 90,135 L 55,135 C 55,135 55,100 55,100 C 55,75 75,45 90,45 Z" fill="url(#logoLightBlue1)" transform="rotate(-45 90 90)" filter="url(#logoShadow1)" />
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="mockup-body">
+                        <span class="mockup-label">Estimated Balance</span>
+                        <div class="mockup-val">Rs. 184,250.00</div>
+                    </div>
+                    <div class="mockup-footer">
+                        <div class="mockup-info">
+                            <span class="mockup-lbl">Account Holder</span>
+                            <span class="mockup-val-sub">Oshan Nilushka</span>
+                        </div>
+                        <div class="mockup-info text-right">
+                            <span class="mockup-lbl">Active Transactions</span>
+                            <span class="mockup-val-sub"><span class="badge badge-income" style="padding: 2px 6px;">+18% Today</span></span>
+                        </div>
+                    </div>
+                </div>
+                <!-- Card Glow backing -->
+                <div class="hero-card-glow"></div>
+            </div>
+        </section>
+
+        <!-- Features Divider Anchor -->
+        <div id="features-anchor" style="scroll-margin-top: 100px;"></div>
+
+        <!-- App Features -->
+        <section class="features-section-landing">
+            <h2 class="section-headline">Why choose MyWallet?</h2>
+            <div class="features-grid-landing">
+                <div class="feature-card glass-panel">
+                    <div class="feature-icon bg-purple"><i data-lucide="scale"></i></div>
+                    <h3>High-Precision Accuracy</h3>
+                    <p>Uses Java's BigDecimal and PostgreSQL numeric data types to eliminate floating-point calculation round-off errors completely.</p>
+                </div>
+                <div class="feature-card glass-panel">
+                    <div class="feature-icon bg-blue"><i data-lucide="pie-chart"></i></div>
+                    <h3>Dynamic Analytics</h3>
+                    <p>Beautiful interactive line graphs and doughnut charts categorize expenses and track cashflow trends dynamically.</p>
+                </div>
+                <div class="feature-card glass-panel">
+                    <div class="feature-icon bg-pink"><i data-lucide="shield-check"></i></div>
+                    <h3>Database Integrity</h3>
+                    <p>Robust server-side input validation prevents invalid numerical records, empty tags, and unauthorized transactions.</p>
+                </div>
+            </div>
+        </section>
+
+        <footer class="landing-footer">
+            <p>&copy; 2026 MyWallet App. Powered by Spring Boot and PostgreSQL. All rights reserved.</p>
+        </footer>
+    </div>
+
+
+    <!-- VIEW 2: The Main Dashboard Application -->
+    <div id="dashboard-view" class="app-container view-hidden">
         <!-- Sidebar Navigation -->
         <aside class="sidebar">
-            <div class="brand">
-                <div class="brand-logo">
-                    <i data-lucide="wallet"></i>
+            <div class="brand" id="sidebar-brand-btn">
+                <div class="brand-logo-container">
+                    <svg viewBox="0 0 200 200" class="brand-logo-svg" xmlns="http://www.w3.org/2000/svg">
+                        <!-- Dark blue bottom-right shape -->
+                        <path d="M 100,65 C 100,65 135,65 135,100 C 135,125 115,145 90,145 C 65,145 45,125 45,100 L 45,65 Z" fill="url(#logoDarkBlue1)" transform="rotate(-45 90 105)" />
+                        <!-- Light blue top-left shape -->
+                        <path d="M 90,45 C 115,45 135,65 135,90 C 135,115 115,135 90,135 L 55,135 C 55,135 55,100 55,100 C 55,75 75,45 90,45 Z" fill="url(#logoLightBlue1)" transform="rotate(-45 90 90)" filter="url(#logoShadow1)" />
+                    </svg>
                 </div>
                 <h2>MyWallet</h2>
             </div>
             <nav class="nav-menu">
-                <a href="#" class="nav-item active">
+                <a href="#" class="nav-item" id="nav-home-btn">
+                    <i data-lucide="home"></i>
+                    <span>Home Page</span>
+                </a>
+                <a href="#" class="nav-item active" id="nav-dashboard-btn">
                     <i data-lucide="layout-dashboard"></i>
                     <span>Dashboard</span>
                 </a>
                 <a href="#" class="nav-item" id="nav-transactions-btn">
                     <i data-lucide="arrow-left-right"></i>
                     <span>Transactions</span>
+                </a>
+                <a href="#" class="nav-item text-danger-nav" id="nav-logout-btn">
+                    <i data-lucide="log-out"></i>
+                    <span>Log Out</span>
                 </a>
             </nav>
             <div class="sidebar-footer">
@@ -51,8 +175,17 @@
         <main class="main-content">
             <!-- Header -->
             <header class="header">
+                <div class="mobile-header-brand" id="mobile-brand-btn">
+                    <svg viewBox="0 0 200 200" width="34" height="34" class="brand-logo-svg" xmlns="http://www.w3.org/2000/svg">
+                        <!-- Dark blue bottom-right shape -->
+                        <path d="M 100,65 C 100,65 135,65 135,100 C 135,125 115,145 90,145 C 65,145 45,125 45,100 L 45,65 Z" fill="url(#logoDarkBlue1)" transform="rotate(-45 90 105)" />
+                        <!-- Light blue top-left shape -->
+                        <path d="M 90,45 C 115,45 135,65 135,90 C 135,115 115,135 90,135 L 55,135 C 55,135 55,100 55,100 C 55,75 75,45 90,45 Z" fill="url(#logoLightBlue1)" transform="rotate(-45 90 90)" filter="url(#logoShadow1)" />
+                    </svg>
+                    <h2>MyWallet</h2>
+                </div>
                 <div class="header-title">
-                    <h1>Dashboard Overview</h1>
+                    <h1 id="dashboard-user-greeting">Dashboard Overview</h1>
                     <p>Track, analyze, and optimize your personal finances</p>
                 </div>
                 <button class="btn btn-primary" id="add-transaction-btn">
@@ -125,7 +258,7 @@
             </section>
 
             <!-- Recent Transactions List -->
-            <section class="transactions-section glass-panel">
+            <section class="transactions-section glass-panel" id="recent-transactions-anchor">
                 <div class="panel-header">
                     <h3 class="panel-title">Recent Transactions</h3>
                     
@@ -169,7 +302,7 @@
                             </tr>
                         </thead>
                         <tbody id="transactions-body">
-                            <!-- Populated dynamically via JS -->
+                            <!-- Populated dynamically -->
                             <tr class="placeholder-row">
                                 <td colspan="6" class="text-center text-muted">
                                     <div class="spinner-container">
@@ -237,7 +370,6 @@
                     <label for="form-category" class="form-label">Category</label>
                     <select id="form-category" required class="form-input">
                         <option value="" disabled selected>Select category...</option>
-                        <!-- Dynamic options based on type -->
                         <optgroup label="Income Categories" id="income-opts">
                             <option value="Salary">Salary</option>
                             <option value="Freelance">Freelance</option>
@@ -275,6 +407,84 @@
     <div id="toast" class="toast hidden">
         <i data-lucide="info" id="toast-icon"></i>
         <span id="toast-message">Action completed successfully.</span>
+    </div>
+
+    <!-- VIEW 3: Login View -->
+    <div id="login-view" class="view-hidden auth-view">
+        <div class="auth-card glass-panel animate-zoom">
+            <div class="auth-header">
+                <div class="brand-logo-container center-logo">
+                    <svg viewBox="0 0 200 200" width="60" height="60" class="brand-logo-svg" xmlns="http://www.w3.org/2000/svg">
+                        <!-- Dark blue bottom-right shape -->
+                        <path d="M 100,65 C 100,65 135,65 135,100 C 135,125 115,145 90,145 C 65,145 45,125 45,100 L 45,65 Z" fill="url(#logoDarkBlue1)" transform="rotate(-45 90 105)" />
+                        <!-- Light blue top-left shape -->
+                        <path d="M 90,45 C 115,45 135,65 135,90 C 135,115 115,135 90,135 L 55,135 C 55,135 55,100 55,100 C 55,75 75,45 90,45 Z" fill="url(#logoLightBlue1)" transform="rotate(-45 90 90)" filter="url(#logoShadow1)" />
+                    </svg>
+                </div>
+                <h2>Login to MyWallet</h2>
+                <p>Welcome back! Sign in to manage your money</p>
+            </div>
+            <form id="login-form" class="auth-form">
+                <div class="form-group">
+                    <label for="login-username" class="form-label">Username or Email</label>
+                    <input type="text" id="login-username" required class="form-input" placeholder="Enter username or email">
+                </div>
+                <div class="form-group">
+                    <label for="login-password" class="form-label">Password</label>
+                    <input type="password" id="login-password" required class="form-input" placeholder="••••••••">
+                </div>
+                <button type="submit" class="btn btn-primary btn-full">
+                    <span>Login</span>
+                    <i data-lucide="log-in"></i>
+                </button>
+                <div class="auth-footer">
+                    Don't have an account? <a href="#" id="go-to-register-btn">Sign Up</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- VIEW 4: Register View -->
+    <div id="register-view" class="view-hidden auth-view">
+        <div class="auth-card glass-panel animate-zoom">
+            <div class="auth-header">
+                <div class="brand-logo-container center-logo">
+                    <svg viewBox="0 0 200 200" width="60" height="60" class="brand-logo-svg" xmlns="http://www.w3.org/2000/svg">
+                        <!-- Dark blue bottom-right shape -->
+                        <path d="M 100,65 C 100,65 135,65 135,100 C 135,125 115,145 90,145 C 65,145 45,125 45,100 L 45,65 Z" fill="url(#logoDarkBlue1)" transform="rotate(-45 90 105)" />
+                        <!-- Light blue top-left shape -->
+                        <path d="M 90,45 C 115,45 135,65 135,90 C 135,115 115,135 90,135 L 55,135 C 55,135 55,100 55,100 C 55,75 75,45 90,45 Z" fill="url(#logoLightBlue1)" transform="rotate(-45 90 90)" filter="url(#logoShadow1)" />
+                    </svg>
+                </div>
+                <h2>Create Account</h2>
+                <p>Register to start tracking your cashflow</p>
+            </div>
+            <form id="register-form" class="auth-form">
+                <div class="form-group">
+                    <label for="register-username" class="form-label">Username</label>
+                    <input type="text" id="register-username" required class="form-input" placeholder="e.g. oshan">
+                </div>
+                <div class="form-group">
+                    <label for="register-email" class="form-label">Email Address</label>
+                    <input type="email" id="register-email" required class="form-input" placeholder="e.g. name@example.com">
+                </div>
+                <div class="form-group">
+                    <label for="register-password" class="form-label">Password</label>
+                    <input type="password" id="register-password" required class="form-input" placeholder="Min. 6 characters">
+                </div>
+                <div class="form-group">
+                    <label for="register-confirm" class="form-label">Confirm Password</label>
+                    <input type="password" id="register-confirm" required class="form-input" placeholder="Re-enter password">
+                </div>
+                <button type="submit" class="btn btn-primary btn-full">
+                    <span>Sign Up</span>
+                    <i data-lucide="user-plus"></i>
+                </button>
+                <div class="auth-footer">
+                    Already have an account? <a href="#" id="go-to-login-btn">Login</a>
+                </div>
+            </form>
+        </div>
     </div>
 
     <!-- Custom Script -->
