@@ -18,8 +18,8 @@ public class TransactionController {
     private TransactionRepository transactionRepository;
 
     @GetMapping
-    public List<Transaction> getAllTransactions() {
-        return transactionRepository.findAll();
+    public List<Transaction> getAllTransactions(@RequestParam String username) {
+        return transactionRepository.findByUsername(username);
     }
 
     private ResponseEntity<String> validateTransaction(Transaction t) {
@@ -37,6 +37,9 @@ public class TransactionController {
         }
         if (t.getCategory() == null || t.getCategory().trim().isEmpty()) {
             return ResponseEntity.badRequest().body("Category is required.");
+        }
+        if (t.getUsername() == null || t.getUsername().trim().isEmpty()) {
+            return ResponseEntity.badRequest().body("Username is required.");
         }
         return null;
     }
@@ -63,6 +66,7 @@ public class TransactionController {
                     transaction.setType(transactionDetails.getType());
                     transaction.setCategory(transactionDetails.getCategory());
                     transaction.setDate(transactionDetails.getDate());
+                    transaction.setUsername(transactionDetails.getUsername());
                     return ResponseEntity.ok(transactionRepository.save(transaction));
                 })
                 .orElse(ResponseEntity.notFound().build());
@@ -77,7 +81,4 @@ public class TransactionController {
                 })
                 .orElse(ResponseEntity.notFound().build());
     }
-
 }
-
-    

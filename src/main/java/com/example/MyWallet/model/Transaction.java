@@ -19,4 +19,5 @@ public class Transaction {
     private String type; // "INCOME" හෝ "EXPENSE"
     private String category;
     private LocalDate date;
+    private String username; // Associated user
 }

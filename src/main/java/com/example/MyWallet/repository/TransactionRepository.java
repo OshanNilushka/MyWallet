@@ -1,11 +1,12 @@
 package com.example.mywallet.repository;
 
+import com.example.mywallet.model.Transaction;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
-import com.example.mywallet.model.Transaction;
+import java.util.List;
 
 @Repository
 public interface TransactionRepository extends JpaRepository<Transaction, Long> {
-
+    List<Transaction> findByUsername(String username);
 }
