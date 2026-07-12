@@ -835,46 +835,178 @@ body {
         gap: 20px;
     }
 }
+
 @media (max-width: 768px) {
+    /* Layout */
     .app-container {
         flex-direction: column;
     }
+    
+    /* Bottom Navigation Bar */
     .sidebar {
         width: 100%;
-        height: auto;
-        position: relative;
+        height: 70px;
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        flex-direction: row;
         border-right: none;
-        border-bottom: 1px solid var(--border-color);
-        padding: 20px;
+        border-top: 1px solid var(--border-color);
+        background: rgba(11, 11, 20, 0.95);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        padding: 0 10px;
+        z-index: 100;
+        box-shadow: 0 -8px 30px rgba(0, 0, 0, 0.6);
     }
-    .brand {
-        margin-bottom: 20px;
+    
+    .brand, .sidebar-footer {
+        display: none; /* Hide brand logo and version footer in bottom nav */
     }
+    
     .nav-menu {
         flex-direction: row;
-        overflow-x: auto;
-        gap: 10px;
+        width: 100%;
+        height: 100%;
+        justify-content: space-around;
+        align-items: center;
+        gap: 0;
     }
+    
     .nav-item {
-        padding: 10px 16px;
+        flex-direction: column;
+        gap: 4px;
+        padding: 8px 12px;
+        font-size: 0.7rem;
+        font-weight: 600;
+        border-left: none !important;
+        background: transparent !important;
+        border-radius: var(--border-radius-md);
+        color: var(--text-secondary);
     }
+    
+    .nav-item.active {
+        color: var(--primary);
+    }
+    
+    .nav-item i {
+        width: 22px;
+        height: 22px;
+    }
+    
+    /* Main Content */
     .main-content {
         margin-left: 0;
         width: 100%;
-        padding: 20px;
+        padding: 24px 20px 90px 20px; /* Extra bottom padding for navigation */
     }
+    
+    /* Header layout */
     .header {
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 20px;
+        flex-direction: row;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 30px;
     }
-    .btn {
-        width: 100%;
+    
+    .header-title h1 {
+        font-size: 1.6rem;
     }
+    
+    .header-title p {
+        font-size: 0.85rem;
+        display: none; /* Hide subtitle on mobile for cleaner look */
+    }
+    
+    /* Floating action button style for add transaction */
+    #add-transaction-btn {
+        width: 46px;
+        height: 46px;
+        padding: 0;
+        border-radius: 50%;
+        box-shadow: 0 6px 20px rgba(99, 102, 241, 0.5);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+    
+    #add-transaction-btn span {
+        display: none; /* Hide text */
+    }
+    
+    #add-transaction-btn i {
+        margin: 0;
+        width: 22px;
+        height: 22px;
+    }
+    
+    /* Modal adjustment */
     .modal-content {
-        width: 90%;
+        width: 95%;
+        max-width: 450px;
+        padding: 24px;
     }
+    
+    .modal-header {
+        margin-bottom: 20px;
+    }
+    
+    .modal-form {
+        gap: 16px;
+    }
+    
     .form-grid {
         grid-template-columns: 1fr;
+        gap: 16px;
+    }
+    
+    .type-toggle-container {
+        gap: 10px;
+    }
+    
+    .toggle-btn {
+        padding: 10px;
+        font-size: 0.9rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .stats-grid {
+        gap: 15px;
+    }
+    .stat-card {
+        padding: 20px;
+    }
+    .card-value {
+        font-size: 1.8rem;
+    }
+    .panel-header {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    .filters-container {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    .search-box {
+        min-width: 100%;
+    }
+    .form-select {
+        width: 100%;
+    }
+    .transactions-table th, .transactions-table td {
+        padding: 12px 10px;
+        font-size: 0.85rem;
+    }
+    .badge {
+        padding: 4px 8px;
+        font-size: 0.75rem;
+    }
+    .actions-cell {
+        gap: 6px;
+    }
+    .btn-icon {
+        width: 32px;
+        height: 32px;
     }
 }
