@@ -6,6 +6,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 @RestController
@@ -21,13 +22,40 @@ public class TransactionController {
         return transactionRepository.findAll();
     }
 
+    private ResponseEntity<String> validateTransaction(Transaction t) {
+        if (t.getAmount() == null || t.getAmount().compareTo(BigDecimal.ZERO) <= 0) {
+            return ResponseEntity.badRequest().body("Amount must be greater than zero.");
+        }
+        if (t.getDescription() == null || t.getDescription().trim().isEmpty()) {
+            return ResponseEntity.badRequest().body("Description cannot be empty.");
+        }
+        if (!"INCOME".equals(t.getType()) && !"EXPENSE".equals(t.getType())) {
+            return ResponseEntity.badRequest().body("Type must be either INCOME or EXPENSE.");
+        }
+        if (t.getDate() == null) {
+            return ResponseEntity.badRequest().body("Date is required.");
+        }
+        if (t.getCategory() == null || t.getCategory().trim().isEmpty()) {
+            return ResponseEntity.badRequest().body("Category is required.");
+        }
+        return null;
+    }
+
     @PostMapping
-    public Transaction createTransaction(@RequestBody Transaction transaction) {
-        return transactionRepository.save(transaction);
+    public ResponseEntity<?> createTransaction(@RequestBody Transaction transaction) {
+        ResponseEntity<String> validationResult = validateTransaction(transaction);
+        if (validationResult != null) {
+            return validationResult;
+        }
+        return ResponseEntity.ok(transactionRepository.save(transaction));
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<Transaction> updateTransaction(@PathVariable Long id, @RequestBody Transaction transactionDetails) {
+    public ResponseEntity<?> updateTransaction(@PathVariable Long id, @RequestBody Transaction transactionDetails) {
+        ResponseEntity<String> validationResult = validateTransaction(transactionDetails);
+        if (validationResult != null) {
+            return validationResult;
+        }
         return transactionRepository.findById(id)
                 .map(transaction -> {
                     transaction.setDescription(transactionDetails.getDescription());
