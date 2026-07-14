@@ -1886,3 +1886,67 @@ body {
         flex-wrap: wrap;
     }
 }
+
+/* =============================================
+   FORM VALIDATION STYLES
+   ============================================= */
+
+.field-error {
+    display: block;
+    font-size: 11.5px;
+    color: var(--danger, #ef4444);
+    margin-top: 5px;
+    min-height: 0;
+    max-height: 0;
+    overflow: hidden;
+    opacity: 0;
+    transition: max-height 0.25s ease, opacity 0.2s ease, margin-top 0.2s ease;
+    font-weight: 500;
+    letter-spacing: 0.01em;
+}
+
+.field-error.visible {
+    max-height: 40px;
+    opacity: 1;
+    margin-top: 6px;
+}
+
+.form-input.input-error {
+    border-color: var(--danger, #ef4444) !important;
+    box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.15) !important;
+    background-color: rgba(239, 68, 68, 0.04) !important;
+}
+
+.form-input.input-valid {
+    border-color: #22c55e !important;
+    box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.12) !important;
+}
+
+/* Password Strength Bar */
+.password-strength-bar-wrap {
+    margin-top: 8px;
+    height: 4px;
+    background: rgba(255,255,255,0.08);
+    border-radius: 99px;
+    overflow: hidden;
+}
+
+.password-strength-bar {
+    height: 100%;
+    width: 0%;
+    border-radius: 99px;
+    transition: width 0.35s ease, background 0.35s ease;
+}
+
+.strength-weak   { background: #ef4444; width: 25%; }
+.strength-fair   { background: #f59e0b; width: 50%; }
+.strength-good   { background: #3b82f6; width: 75%; }
+.strength-strong { background: #22c55e; width: 100%; }
+
+.strength-label {
+    font-size: 11px;
+    margin-top: 4px;
+    font-weight: 500;
+    opacity: 0.75;
+    text-align: right;
+}

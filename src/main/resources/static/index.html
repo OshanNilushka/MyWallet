@@ -413,7 +413,7 @@
                         <form id="budget-form" class="budget-entry-form">
                             <div class="form-group">
                                 <label for="budget-category" class="form-label">Category</label>
-                                <select id="budget-category" required class="form-input">
+                                <select id="budget-category" class="form-input">
                                     <option value="" disabled selected>Select category...</option>
                                     <option value="Food">Food</option>
                                     <option value="Transport">Transport</option>
@@ -423,10 +423,12 @@
                                     <option value="Shopping">Shopping</option>
                                     <option value="Other">Other</option>
                                 </select>
+                                <span class="field-error" id="err-budget-category"></span>
                             </div>
                             <div class="form-group">
                                 <label for="budget-limit" class="form-label">Limit Amount (Rs.)</label>
-                                <input type="number" id="budget-limit" step="0.01" min="0.01" required class="form-input" placeholder="0.00">
+                                <input type="number" id="budget-limit" step="0.01" min="0.01" class="form-input" placeholder="0.00">
+                                <span class="field-error" id="err-budget-limit"></span>
                             </div>
                             <button type="submit" class="btn btn-primary btn-full">
                                 <i data-lucide="check"></i>
@@ -484,20 +486,23 @@
                 <!-- Description -->
                 <div class="form-group">
                     <label for="form-description" class="form-label">Description</label>
-                    <input type="text" id="form-description" required class="form-input"
-                        placeholder="e.g. Weekly Groceries">
+                    <input type="text" id="form-description" class="form-input"
+                        placeholder="e.g. Weekly Groceries" maxlength="120">
+                    <span class="field-error" id="err-form-description"></span>
                 </div>
 
                 <!-- Amount & Date (Grid) -->
                 <div class="form-grid">
                     <div class="form-group">
                         <label for="form-amount" class="form-label">Amount (Rs.)</label>
-                        <input type="number" id="form-amount" step="0.01" min="0.01" required class="form-input"
+                        <input type="number" id="form-amount" step="0.01" min="0.01" class="form-input"
                             placeholder="0.00">
+                        <span class="field-error" id="err-form-amount"></span>
                     </div>
                     <div class="form-group">
                         <label for="form-date" class="form-label">Date</label>
-                        <input type="date" id="form-date" required class="form-input">
+                        <input type="date" id="form-date" class="form-input">
+                        <span class="field-error" id="err-form-date"></span>
                     </div>
                 </div>
 
@@ -522,6 +527,7 @@
                             <option value="Other">Other</option>
                         </optgroup>
                     </select>
+                    <span class="field-error" id="err-form-category"></span>
                 </div>
 
                 <!-- Hidden Input for Edit Mode ID -->
@@ -568,12 +574,14 @@
             <form id="login-form" class="auth-form">
                 <div class="form-group">
                     <label for="login-username" class="form-label">Username or Email</label>
-                    <input type="text" id="login-username" required class="form-input"
+                    <input type="text" id="login-username" class="form-input"
                         placeholder="Enter username or email">
+                    <span class="field-error" id="err-login-username"></span>
                 </div>
                 <div class="form-group">
                     <label for="login-password" class="form-label">Password</label>
-                    <input type="password" id="login-password" required class="form-input" placeholder="••••••••">
+                    <input type="password" id="login-password" class="form-input" placeholder="••••••••">
+                    <span class="field-error" id="err-login-password"></span>
                 </div>
                 <button type="submit" class="btn btn-primary btn-full">
                     <span>Login</span>
@@ -609,22 +617,30 @@
             <form id="register-form" class="auth-form">
                 <div class="form-group">
                     <label for="register-username" class="form-label">Username</label>
-                    <input type="text" id="register-username" required class="form-input" placeholder="e.g. oshan">
+                    <input type="text" id="register-username" class="form-input" placeholder="e.g. oshan">
+                    <span class="field-error" id="err-register-username"></span>
                 </div>
                 <div class="form-group">
                     <label for="register-email" class="form-label">Email Address</label>
-                    <input type="email" id="register-email" required class="form-input"
+                    <input type="email" id="register-email" class="form-input"
                         placeholder="e.g. name@example.com">
+                    <span class="field-error" id="err-register-email"></span>
                 </div>
                 <div class="form-group">
                     <label for="register-password" class="form-label">Password</label>
-                    <input type="password" id="register-password" required class="form-input"
+                    <input type="password" id="register-password" class="form-input"
                         placeholder="Min. 6 characters">
+                    <div class="password-strength-bar-wrap">
+                        <div class="password-strength-bar" id="password-strength-bar"></div>
+                    </div>
+                    <div class="strength-label" id="password-strength-label"></div>
+                    <span class="field-error" id="err-register-password"></span>
                 </div>
                 <div class="form-group">
                     <label for="register-confirm" class="form-label">Confirm Password</label>
-                    <input type="password" id="register-confirm" required class="form-input"
+                    <input type="password" id="register-confirm" class="form-input"
                         placeholder="Re-enter password">
+                    <span class="field-error" id="err-register-confirm"></span>
                 </div>
                 <button type="submit" class="btn btn-primary btn-full">
                     <span>Sign Up</span>
