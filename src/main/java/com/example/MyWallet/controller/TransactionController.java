@@ -2,7 +2,9 @@ package com.example.mywallet.controller;
 
 import com.example.mywallet.model.Transaction;
 import com.example.mywallet.repository.TransactionRepository;
+import jakarta.servlet.http.HttpSession;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -18,8 +20,12 @@ public class TransactionController {
     private TransactionRepository transactionRepository;
 
     @GetMapping
-    public List<Transaction> getAllTransactions(@RequestParam String username) {
-        return transactionRepository.findByUsername(username);
+    public ResponseEntity<?> getAllTransactions(HttpSession session) {
+        String username = (String) session.getAttribute("username");
+        if (username == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Unauthorized. Please log in.");
+        }
+        return ResponseEntity.ok(transactionRepository.findByUsername(username));
     }
 
     private ResponseEntity<String> validateTransaction(Transaction t) {
@@ -45,7 +51,12 @@ public class TransactionController {
     }
 
     @PostMapping
-    public ResponseEntity<?> createTransaction(@RequestBody Transaction transaction) {
+    public ResponseEntity<?> createTransaction(@RequestBody Transaction transaction, HttpSession session) {
+        String username = (String) session.getAttribute("username");
+        if (username == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Unauthorized. Please log in.");
+        }
+        transaction.setUsername(username); // Set username from session
         ResponseEntity<String> validationResult = validateTransaction(transaction);
         if (validationResult != null) {
             return validationResult;
@@ -54,30 +65,44 @@ public class TransactionController {
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<?> updateTransaction(@PathVariable Long id, @RequestBody Transaction transactionDetails) {
+    public ResponseEntity<?> updateTransaction(@PathVariable Long id, @RequestBody Transaction transactionDetails, HttpSession session) {
+        String username = (String) session.getAttribute("username");
+        if (username == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Unauthorized. Please log in.");
+        }
+        transactionDetails.setUsername(username); // Set username to validate properly
         ResponseEntity<String> validationResult = validateTransaction(transactionDetails);
         if (validationResult != null) {
             return validationResult;
         }
         return transactionRepository.findById(id)
                 .map(transaction -> {
+                    if (!transaction.getUsername().equals(username)) {
+                        return ResponseEntity.status(HttpStatus.FORBIDDEN).body("Forbidden. You do not own this transaction.");
+                    }
                     transaction.setDescription(transactionDetails.getDescription());
                     transaction.setAmount(transactionDetails.getAmount());
                     transaction.setType(transactionDetails.getType());
                     transaction.setCategory(transactionDetails.getCategory());
                     transaction.setDate(transactionDetails.getDate());
-                    transaction.setUsername(transactionDetails.getUsername());
                     return ResponseEntity.ok(transactionRepository.save(transaction));
                 })
                 .orElse(ResponseEntity.notFound().build());
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteTransaction(@PathVariable Long id) {
+    public ResponseEntity<?> deleteTransaction(@PathVariable Long id, HttpSession session) {
+        String username = (String) session.getAttribute("username");
+        if (username == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Unauthorized. Please log in.");
+        }
         return transactionRepository.findById(id)
                 .map(transaction -> {
+                    if (!transaction.getUsername().equals(username)) {
+                        return ResponseEntity.status(HttpStatus.FORBIDDEN).body("Forbidden. You do not own this transaction.");
+                    }
                     transactionRepository.delete(transaction);
-                    return ResponseEntity.ok().<Void>build();
+                    return ResponseEntity.ok().build();
                 })
                 .orElse(ResponseEntity.notFound().build());
     }

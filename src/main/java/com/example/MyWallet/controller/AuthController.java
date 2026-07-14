@@ -3,6 +3,8 @@ package com.example.mywallet.controller;
 import com.example.mywallet.model.User;
 import com.example.mywallet.repository.UserRepository;
 import com.example.mywallet.security.HashUtils;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpSession;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -40,8 +42,10 @@ public class AuthController {
             return ResponseEntity.badRequest().body("Email is already registered.");
         }
 
-        // Hash the password
-        user.setPassword(HashUtils.hashPassword(user.getPassword()));
+        // Hash the password with a generated salt
+        String salt = HashUtils.generateSalt();
+        user.setSalt(salt);
+        user.setPassword(HashUtils.hashPassword(user.getPassword(), salt));
         
         User savedUser = userRepository.save(user);
         savedUser.setPassword(null); // Hide password in response
@@ -49,7 +53,7 @@ public class AuthController {
     }
 
     @PostMapping("/login")
-    public ResponseEntity<?> loginUser(@RequestBody Map<String, String> credentials) {
+    public ResponseEntity<?> loginUser(@RequestBody Map<String, String> credentials, HttpServletRequest request) {
         String loginInput = credentials.get("username"); // Can be username or email
         String password = credentials.get("password");
 
@@ -68,13 +72,60 @@ public class AuthController {
         }
 
         User user = userOpt.get();
-        String hashedInputPassword = HashUtils.hashPassword(password);
+        boolean isMatch = false;
 
-        if (!user.getPassword().equals(hashedInputPassword)) {
+        if (user.getSalt() == null || user.getSalt().trim().isEmpty()) {
+            // Legacy unsalted check
+            String legacyHash = HashUtils.hashPasswordLegacy(password);
+            if (user.getPassword().equals(legacyHash)) {
+                isMatch = true;
+                // Migrate user password to salted hash
+                String newSalt = HashUtils.generateSalt();
+                user.setSalt(newSalt);
+                user.setPassword(HashUtils.hashPassword(password, newSalt));
+                userRepository.save(user);
+            }
+        } else {
+            String hashedInputPassword = HashUtils.hashPassword(password, user.getSalt());
+            isMatch = user.getPassword().equals(hashedInputPassword);
+        }
+
+        if (!isMatch) {
             return ResponseEntity.badRequest().body("Incorrect password.");
         }
 
+        // Set session
+        HttpSession session = request.getSession(true);
+        session.setAttribute("username", user.getUsername());
+
         user.setPassword(null); // Hide password in response
         return ResponseEntity.ok(user);
+    }
+
+    @GetMapping("/me")
+    public ResponseEntity<?> getCurrentUser(HttpServletRequest request) {
+        HttpSession session = request.getSession(false);
+        if (session == null || session.getAttribute("username") == null) {
+            return ResponseEntity.status(org.springframework.http.HttpStatus.UNAUTHORIZED).body("No active session");
+        }
+        
+        String username = (String) session.getAttribute("username");
+        Optional<User> userOpt = userRepository.findByUsername(username);
+        if (userOpt.isPresent()) {
+            User user = userOpt.get();
+            user.setPassword(null); // Hide password in response
+            return ResponseEntity.ok(user);
+        } else {
+            return ResponseEntity.status(org.springframework.http.HttpStatus.UNAUTHORIZED).body("User not found");
+        }
+    }
+
+    @PostMapping("/logout")
+    public ResponseEntity<?> logoutUser(HttpServletRequest request) {
+        HttpSession session = request.getSession(false);
+        if (session != null) {
+            session.invalidate();
+        }
+        return ResponseEntity.ok().body(Map.of("message", "Logged out successfully"));
     }
 }
