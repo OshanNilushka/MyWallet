@@ -754,33 +754,68 @@ async function checkSessionAndInit() {
     }
 }
 
-// Page View Toggle Functions
-function showDashboardView(e) {
+async function showDashboardView(e) {
     if (e) e.preventDefault();
 
-    const user = getCurrentUser() || 'User';
+    try {
+        const response = await fetch('/api/auth/me', { credentials: 'same-origin' });
+        if (response.ok) {
+            const user = await response.json();
+            localStorage.setItem('mywallet_user', user.username);
+            localStorage.setItem('mywallet_email', user.email);
 
-    hideAllViews();
-    document.getElementById('dashboard-view').className = 'app-container view-active';
-    document.getElementById('dashboard-user-greeting').textContent = `Welcome back, ${user}`;
-    document.getElementById('dashboard-user-subtitle').textContent = `Track, analyze, and optimize your personal finances`;
+            hideAllViews();
+            document.getElementById('dashboard-view').className = 'app-container view-active';
+            document.getElementById('dashboard-user-greeting').textContent = `Welcome back, ${user.username}`;
+            document.getElementById('dashboard-user-subtitle').textContent = `Track, analyze, and optimize your personal finances`;
 
-    // Active navigation class toggle
-    navHomeBtn.classList.remove('active');
-    navDashboardBtn.classList.add('active');
-    if (navTransactionsBtn) navTransactionsBtn.classList.remove('active');
-    if (navBudgetsBtn) navBudgetsBtn.classList.remove('active');
+            // Active navigation class toggle
+            navHomeBtn.classList.remove('active');
+            navDashboardBtn.classList.add('active');
+            if (navTransactionsBtn) navTransactionsBtn.classList.remove('active');
+            if (navBudgetsBtn) navBudgetsBtn.classList.remove('active');
 
-    // Show Overview Subview, Hide Others
-    subviewOverview.classList.remove('view-hidden');
-    subviewTransactions.classList.add('view-hidden');
-    subviewBudgets.classList.add('view-hidden');
+            // Show Overview Subview, Hide Others
+            subviewOverview.classList.remove('view-hidden');
+            subviewTransactions.classList.add('view-hidden');
+            subviewBudgets.classList.add('view-hidden');
 
-    // Load data and re-adjust charts
-    fetchTransactions();
-    setTimeout(() => {
-        initCharts(transactions);
-    }, 100);
+            // Load data and re-adjust charts
+            fetchTransactions();
+            setTimeout(() => {
+                initCharts(transactions);
+            }, 100);
+        } else {
+            // No active session on backend, redirect to login page
+            showLoginView();
+        }
+    } catch (error) {
+        console.error('Error verifying session:', error);
+        // Fallback to local storage if server is offline
+        const user = getCurrentUser();
+        if (user) {
+            hideAllViews();
+            document.getElementById('dashboard-view').className = 'app-container view-active';
+            document.getElementById('dashboard-user-greeting').textContent = `Welcome back, ${user}`;
+            document.getElementById('dashboard-user-subtitle').textContent = `Track, analyze, and optimize your personal finances`;
+
+            navHomeBtn.classList.remove('active');
+            navDashboardBtn.classList.add('active');
+            if (navTransactionsBtn) navTransactionsBtn.classList.remove('active');
+            if (navBudgetsBtn) navBudgetsBtn.classList.remove('active');
+
+            subviewOverview.classList.remove('view-hidden');
+            subviewTransactions.classList.add('view-hidden');
+            subviewBudgets.classList.add('view-hidden');
+
+            fetchTransactions();
+            setTimeout(() => {
+                initCharts(transactions);
+            }, 100);
+        } else {
+            showLoginView();
+        }
+    }
 }
 
 function showTransactionsView(e) {
