@@ -113,6 +113,9 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('go-to-register-btn').addEventListener('click', showRegisterView);
     document.getElementById('go-to-login-btn').addEventListener('click', showLoginView);
     document.getElementById('nav-logout-btn').addEventListener('click', handleLogout);
+
+    // Attach real-time field validation listeners
+    attachValidationListeners();
 });
 
 // Toast Notifications
@@ -141,6 +144,364 @@ function showToast(message, type = 'success') {
     setTimeout(() => {
         toast.classList.add('hidden');
     }, 3000);
+}
+
+// =============================================
+// FORM VALIDATION MODULE
+// =============================================
+
+function setFieldError(inputId, errorId, message) {
+    const input = document.getElementById(inputId);
+    const errEl = document.getElementById(errorId);
+    if (!input || !errEl) return;
+    errEl.textContent = message;
+    errEl.classList.add('visible');
+    input.classList.add('input-error');
+    input.classList.remove('input-valid');
+}
+
+function clearFieldError(inputId, errorId) {
+    const input = document.getElementById(inputId);
+    const errEl = document.getElementById(errorId);
+    if (!input || !errEl) return;
+    errEl.textContent = '';
+    errEl.classList.remove('visible');
+    input.classList.remove('input-error');
+}
+
+function setFieldValid(inputId) {
+    const input = document.getElementById(inputId);
+    if (!input) return;
+    input.classList.remove('input-error');
+    input.classList.add('input-valid');
+}
+
+function clearAllFieldErrors(fieldPairs) {
+    fieldPairs.forEach(([inputId, errorId]) => {
+        clearFieldError(inputId, errorId);
+        const input = document.getElementById(inputId);
+        if (input) input.classList.remove('input-valid');
+    });
+}
+
+// --- Password Strength ---
+function getPasswordStrength(password) {
+    let score = 0;
+    if (password.length >= 6) score++;
+    if (password.length >= 10) score++;
+    if (/[A-Z]/.test(password)) score++;
+    if (/[0-9]/.test(password)) score++;
+    if (/[^A-Za-z0-9]/.test(password)) score++;
+    return score;
+}
+
+function updatePasswordStrength(password) {
+    const bar = document.getElementById('password-strength-bar');
+    const label = document.getElementById('password-strength-label');
+    if (!bar || !label) return;
+
+    const score = getPasswordStrength(password);
+    bar.className = 'password-strength-bar';
+
+    if (password.length === 0) {
+        bar.style.width = '0';
+        label.textContent = '';
+    } else if (score <= 1) {
+        bar.classList.add('strength-weak');
+        label.textContent = 'Weak';
+        label.style.color = '#ef4444';
+    } else if (score === 2) {
+        bar.classList.add('strength-fair');
+        label.textContent = 'Fair';
+        label.style.color = '#f59e0b';
+    } else if (score === 3) {
+        bar.classList.add('strength-good');
+        label.textContent = 'Good';
+        label.style.color = '#3b82f6';
+    } else {
+        bar.classList.add('strength-strong');
+        label.textContent = 'Strong';
+        label.style.color = '#22c55e';
+    }
+}
+
+// --- Login Validation ---
+function validateLogin() {
+    let valid = true;
+    const username = document.getElementById('login-username').value.trim();
+    const password = document.getElementById('login-password').value;
+
+    if (!username) {
+        setFieldError('login-username', 'err-login-username', 'Username or email is required.');
+        valid = false;
+    } else {
+        clearFieldError('login-username', 'err-login-username');
+        setFieldValid('login-username');
+    }
+
+    if (!password) {
+        setFieldError('login-password', 'err-login-password', 'Password is required.');
+        valid = false;
+    } else {
+        clearFieldError('login-password', 'err-login-password');
+        setFieldValid('login-password');
+    }
+
+    return valid;
+}
+
+// --- Register Validation ---
+function validateRegister() {
+    let valid = true;
+    const username = document.getElementById('register-username').value.trim();
+    const email = document.getElementById('register-email').value.trim();
+    const password = document.getElementById('register-password').value;
+    const confirm = document.getElementById('register-confirm').value;
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+    if (!username || username.length < 3) {
+        setFieldError('register-username', 'err-register-username', 'Username must be at least 3 characters.');
+        valid = false;
+    } else if (/\s/.test(username)) {
+        setFieldError('register-username', 'err-register-username', 'Username cannot contain spaces.');
+        valid = false;
+    } else {
+        clearFieldError('register-username', 'err-register-username');
+        setFieldValid('register-username');
+    }
+
+    if (!email || !emailRegex.test(email)) {
+        setFieldError('register-email', 'err-register-email', 'Please enter a valid email address.');
+        valid = false;
+    } else {
+        clearFieldError('register-email', 'err-register-email');
+        setFieldValid('register-email');
+    }
+
+    if (!password || password.length < 6) {
+        setFieldError('register-password', 'err-register-password', 'Password must be at least 6 characters.');
+        valid = false;
+    } else {
+        clearFieldError('register-password', 'err-register-password');
+        setFieldValid('register-password');
+    }
+
+    if (!confirm) {
+        setFieldError('register-confirm', 'err-register-confirm', 'Please confirm your password.');
+        valid = false;
+    } else if (confirm !== password) {
+        setFieldError('register-confirm', 'err-register-confirm', 'Passwords do not match.');
+        valid = false;
+    } else {
+        clearFieldError('register-confirm', 'err-register-confirm');
+        setFieldValid('register-confirm');
+    }
+
+    return valid;
+}
+
+// --- Transaction Form Validation ---
+function validateTransactionForm() {
+    let valid = true;
+    const description = document.getElementById('form-description').value.trim();
+    const amount = parseFloat(document.getElementById('form-amount').value);
+    const date = document.getElementById('form-date').value;
+    const category = document.getElementById('form-category').value;
+
+    if (!description) {
+        setFieldError('form-description', 'err-form-description', 'Description is required.');
+        valid = false;
+    } else if (description.length > 120) {
+        setFieldError('form-description', 'err-form-description', 'Max 120 characters allowed.');
+        valid = false;
+    } else {
+        clearFieldError('form-description', 'err-form-description');
+        setFieldValid('form-description');
+    }
+
+    if (!document.getElementById('form-amount').value || isNaN(amount) || amount <= 0) {
+        setFieldError('form-amount', 'err-form-amount', 'Enter a valid amount greater than 0.');
+        valid = false;
+    } else {
+        clearFieldError('form-amount', 'err-form-amount');
+        setFieldValid('form-amount');
+    }
+
+    if (!date) {
+        setFieldError('form-date', 'err-form-date', 'Date is required.');
+        valid = false;
+    } else {
+        clearFieldError('form-date', 'err-form-date');
+        setFieldValid('form-date');
+    }
+
+    if (!category) {
+        setFieldError('form-category', 'err-form-category', 'Please select a category.');
+        valid = false;
+    } else {
+        clearFieldError('form-category', 'err-form-category');
+        setFieldValid('form-category');
+    }
+
+    return valid;
+}
+
+// --- Budget Form Validation ---
+function validateBudgetForm() {
+    let valid = true;
+    const category = document.getElementById('budget-category').value;
+    const limit = parseFloat(document.getElementById('budget-limit').value);
+
+    if (!category) {
+        setFieldError('budget-category', 'err-budget-category', 'Please select a category.');
+        valid = false;
+    } else {
+        clearFieldError('budget-category', 'err-budget-category');
+        setFieldValid('budget-category');
+    }
+
+    if (!document.getElementById('budget-limit').value || isNaN(limit) || limit <= 0) {
+        setFieldError('budget-limit', 'err-budget-limit', 'Enter a valid limit amount greater than 0.');
+        valid = false;
+    } else {
+        clearFieldError('budget-limit', 'err-budget-limit');
+        setFieldValid('budget-limit');
+    }
+
+    return valid;
+}
+
+// --- Real-time Listeners with "Touched" Pattern ---
+// Error shows when user LEAVES a field (blur), then updates live as they retype
+function attachValidationListeners() {
+    const touched = new Set(); // track which fields have been interacted with
+
+    function liveValidate(id) {
+        switch(id) {
+            case 'login-username': {
+                const v = document.getElementById('login-username').value.trim();
+                v ? (clearFieldError('login-username', 'err-login-username'), setFieldValid('login-username'))
+                  : setFieldError('login-username', 'err-login-username', 'Username or email is required.');
+                break;
+            }
+            case 'login-password': {
+                const v = document.getElementById('login-password').value;
+                v ? (clearFieldError('login-password', 'err-login-password'), setFieldValid('login-password'))
+                  : setFieldError('login-password', 'err-login-password', 'Password is required.');
+                break;
+            }
+            case 'register-username': {
+                const v = document.getElementById('register-username').value.trim();
+                if (!v) setFieldError('register-username', 'err-register-username', 'Username is required.');
+                else if (v.length < 3) setFieldError('register-username', 'err-register-username', 'At least 3 characters required.');
+                else if (/\s/.test(v)) setFieldError('register-username', 'err-register-username', 'No spaces allowed.');
+                else { clearFieldError('register-username', 'err-register-username'); setFieldValid('register-username'); }
+                break;
+            }
+            case 'register-email': {
+                const v = document.getElementById('register-email').value.trim();
+                const ok = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
+                (v && ok) ? (clearFieldError('register-email', 'err-register-email'), setFieldValid('register-email'))
+                           : setFieldError('register-email', 'err-register-email', v ? 'Enter a valid email address.' : 'Email is required.');
+                break;
+            }
+            case 'register-password': {
+                const v = document.getElementById('register-password').value;
+                updatePasswordStrength(v);
+                if (!v || v.length < 6) setFieldError('register-password', 'err-register-password', v ? 'Min. 6 characters required.' : 'Password is required.');
+                else { clearFieldError('register-password', 'err-register-password'); setFieldValid('register-password'); }
+                // Re-check confirm if already touched
+                if (touched.has('register-confirm')) liveValidate('register-confirm');
+                break;
+            }
+            case 'register-confirm': {
+                const p = document.getElementById('register-password').value;
+                const c = document.getElementById('register-confirm').value;
+                if (!c) setFieldError('register-confirm', 'err-register-confirm', 'Please confirm your password.');
+                else if (c !== p) setFieldError('register-confirm', 'err-register-confirm', 'Passwords do not match.');
+                else { clearFieldError('register-confirm', 'err-register-confirm'); setFieldValid('register-confirm'); }
+                break;
+            }
+            case 'form-description': {
+                const v = document.getElementById('form-description').value.trim();
+                if (!v) setFieldError('form-description', 'err-form-description', 'Description is required.');
+                else if (v.length > 120) setFieldError('form-description', 'err-form-description', 'Max 120 characters allowed.');
+                else { clearFieldError('form-description', 'err-form-description'); setFieldValid('form-description'); }
+                break;
+            }
+            case 'form-amount': {
+                const v = parseFloat(document.getElementById('form-amount').value);
+                const raw = document.getElementById('form-amount').value;
+                if (!raw) setFieldError('form-amount', 'err-form-amount', 'Amount is required.');
+                else if (isNaN(v) || v <= 0) setFieldError('form-amount', 'err-form-amount', 'Must be a positive number.');
+                else { clearFieldError('form-amount', 'err-form-amount'); setFieldValid('form-amount'); }
+                break;
+            }
+            case 'form-date': {
+                const v = document.getElementById('form-date').value;
+                v ? (clearFieldError('form-date', 'err-form-date'), setFieldValid('form-date'))
+                  : setFieldError('form-date', 'err-form-date', 'Date is required.');
+                break;
+            }
+            case 'form-category': {
+                const v = document.getElementById('form-category').value;
+                v ? (clearFieldError('form-category', 'err-form-category'), setFieldValid('form-category'))
+                  : setFieldError('form-category', 'err-form-category', 'Please select a category.');
+                break;
+            }
+            case 'budget-category': {
+                const v = document.getElementById('budget-category').value;
+                v ? (clearFieldError('budget-category', 'err-budget-category'), setFieldValid('budget-category'))
+                  : setFieldError('budget-category', 'err-budget-category', 'Please select a category.');
+                break;
+            }
+            case 'budget-limit': {
+                const raw = document.getElementById('budget-limit').value;
+                const v = parseFloat(raw);
+                if (!raw) setFieldError('budget-limit', 'err-budget-limit', 'Limit amount is required.');
+                else if (isNaN(v) || v <= 0) setFieldError('budget-limit', 'err-budget-limit', 'Must be a positive number.');
+                else { clearFieldError('budget-limit', 'err-budget-limit'); setFieldValid('budget-limit'); }
+                break;
+            }
+        }
+    }
+
+    function attachField(id, events = ['input']) {
+        const el = document.getElementById(id);
+        if (!el) return;
+
+        // On blur: mark as touched and validate immediately
+        el.addEventListener('blur', () => {
+            touched.add(id);
+            liveValidate(id);
+        });
+
+        // On input/change: validate only if already touched
+        events.forEach(evt => {
+            el.addEventListener(evt, () => {
+                if (touched.has(id)) liveValidate(id);
+            });
+        });
+    }
+
+    // Password strength always updates live (no touch needed)
+    document.getElementById('register-password')?.addEventListener('input', () => {
+        updatePasswordStrength(document.getElementById('register-password').value);
+    });
+
+    // Attach all fields
+    attachField('login-username');
+    attachField('login-password');
+    attachField('register-username');
+    attachField('register-email');
+    attachField('register-password');
+    attachField('register-confirm');
+    attachField('form-description');
+    attachField('form-amount');
+    attachField('form-date', ['change']);
+    attachField('form-category', ['change']);
+    attachField('budget-category', ['change']);
+    attachField('budget-limit');
 }
 
 // Fetch Transactions from API
@@ -479,6 +840,7 @@ function updateFormCategoryOptions() {
 // Handle Form Submission (Add/Edit)
 async function handleFormSubmit(e) {
     e.preventDefault();
+    if (!validateTransactionForm()) return;
 
     const id = formId.value;
     const type = typeIncomeRadio.checked ? 'INCOME' : 'EXPENSE';
@@ -982,6 +1344,7 @@ function renderBudgets() {
 // Handle Set Budget Form Submit
 async function handleBudgetSubmit(e) {
     e.preventDefault();
+    if (!validateBudgetForm()) return;
 
     const payload = {
         category: budgetCategory.value,
@@ -1062,6 +1425,7 @@ function hideAllViews() {
 // Auth Submit Handlers
 async function handleLogin(e) {
     e.preventDefault();
+    if (!validateLogin()) return;
     const usernameInput = document.getElementById('login-username').value.trim();
     const passwordInput = document.getElementById('login-password').value;
 
@@ -1094,20 +1458,12 @@ async function handleLogin(e) {
 
 async function handleRegister(e) {
     e.preventDefault();
+    if (!validateRegister()) return;
+
     const usernameInput = document.getElementById('register-username').value.trim();
     const emailInput = document.getElementById('register-email').value.trim();
     const passwordInput = document.getElementById('register-password').value;
     const confirmInput = document.getElementById('register-confirm').value;
-
-    if (passwordInput.length < 6) {
-        showToast('Password must be at least 6 characters.', 'error');
-        return;
-    }
-
-    if (passwordInput !== confirmInput) {
-        showToast('Passwords do not match.', 'error');
-        return;
-    }
 
     try {
         const response = await fetch('/api/auth/register', {
