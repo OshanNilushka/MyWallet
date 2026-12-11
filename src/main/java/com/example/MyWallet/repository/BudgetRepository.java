@@ -9,6 +9,7 @@ import java.util.Optional;
 
 @Repository
 public interface BudgetRepository extends JpaRepository<Budget, Long> {
-    List<Budget> findByUsername(String username);
+    List<Budget> findByUsernameOrderByCategoryAsc(String username);
     Optional<Budget> findByUsernameAndCategory(String username, String category);
+    long countByUsername(String username);
 }

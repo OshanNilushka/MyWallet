@@ -1,109 +1,90 @@
 package com.example.mywallet.controller;
 
-import com.example.mywallet.model.Transaction;
-import com.example.mywallet.repository.TransactionRepository;
+import com.example.mywallet.dto.TransactionDtos.TransactionRequest;
+import com.example.mywallet.dto.TransactionDtos.TransactionResponse;
+import com.example.mywallet.service.SessionAuthService;
+import com.example.mywallet.service.TransactionService;
 import jakarta.servlet.http.HttpSession;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
+import org.springframework.format.annotation.DateTimeFormat;
+import org.springframework.http.ContentDisposition;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.math.BigDecimal;
+import java.nio.charset.StandardCharsets;
+import java.time.LocalDate;
 import java.util.List;
 
 @RestController
 @RequestMapping("/api/transactions")
-@CrossOrigin(origins = "*")
+@RequiredArgsConstructor
 public class TransactionController {
 
-    @Autowired
-    private TransactionRepository transactionRepository;
+    private final TransactionService transactionService;
+    private final SessionAuthService sessionAuthService;
 
     @GetMapping
-    public ResponseEntity<?> getAllTransactions(HttpSession session) {
-        String username = (String) session.getAttribute("username");
-        if (username == null) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Unauthorized. Please log in.");
-        }
-        return ResponseEntity.ok(transactionRepository.findByUsername(username));
+    public ResponseEntity<List<TransactionResponse>> listTransactions(
+            @RequestParam(required = false) String search,
+            @RequestParam(required = false) String type,
+            @RequestParam(required = false) String category,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate startDate,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate endDate,
+            HttpSession session
+    ) {
+        String username = sessionAuthService.requireUsername(session);
+        return ResponseEntity.ok(transactionService.listTransactions(username, search, type, category, startDate, endDate));
     }
 
-    private ResponseEntity<String> validateTransaction(Transaction t) {
-        if (t.getAmount() == null || t.getAmount().compareTo(BigDecimal.ZERO) <= 0) {
-            return ResponseEntity.badRequest().body("Amount must be greater than zero.");
-        }
-        if (t.getDescription() == null || t.getDescription().trim().isEmpty()) {
-            return ResponseEntity.badRequest().body("Description cannot be empty.");
-        }
-        if (!"INCOME".equals(t.getType()) && !"EXPENSE".equals(t.getType())) {
-            return ResponseEntity.badRequest().body("Type must be either INCOME or EXPENSE.");
-        }
-        if (t.getDate() == null) {
-            return ResponseEntity.badRequest().body("Date is required.");
-        }
-        if (t.getCategory() == null || t.getCategory().trim().isEmpty()) {
-            return ResponseEntity.badRequest().body("Category is required.");
-        }
-        if (t.getUsername() == null || t.getUsername().trim().isEmpty()) {
-            return ResponseEntity.badRequest().body("Username is required.");
-        }
-        return null;
+    @GetMapping(value = "/export", produces = "text/csv")
+    public ResponseEntity<byte[]> exportTransactionsCsv(
+            @RequestParam(required = false) String search,
+            @RequestParam(required = false) String type,
+            @RequestParam(required = false) String category,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate startDate,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate endDate,
+            HttpSession session
+    ) {
+        String username = sessionAuthService.requireUsername(session);
+        String csv = transactionService.exportCsv(username, search, type, category, startDate, endDate);
+        String filename = "MyWallet_" + username + "_" + LocalDate.now() + ".csv";
+
+        HttpHeaders headers = new HttpHeaders();
+        headers.setContentType(new MediaType("text", "csv", StandardCharsets.UTF_8));
+        headers.setContentDisposition(ContentDisposition.attachment().filename(filename).build());
+
+        return ResponseEntity.ok()
+                .headers(headers)
+                .body(csv.getBytes(StandardCharsets.UTF_8));
     }
 
     @PostMapping
-    public ResponseEntity<?> createTransaction(@RequestBody Transaction transaction, HttpSession session) {
-        String username = (String) session.getAttribute("username");
-        if (username == null) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Unauthorized. Please log in.");
-        }
-        transaction.setUsername(username); // Set username from session
-        ResponseEntity<String> validationResult = validateTransaction(transaction);
-        if (validationResult != null) {
-            return validationResult;
-        }
-        return ResponseEntity.ok(transactionRepository.save(transaction));
+    public ResponseEntity<TransactionResponse> createTransaction(
+            @RequestBody TransactionRequest request,
+            HttpSession session
+    ) {
+        String username = sessionAuthService.requireUsername(session);
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(transactionService.createTransaction(username, request));
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<?> updateTransaction(@PathVariable Long id, @RequestBody Transaction transactionDetails, HttpSession session) {
-        String username = (String) session.getAttribute("username");
-        if (username == null) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Unauthorized. Please log in.");
-        }
-        transactionDetails.setUsername(username); // Set username to validate properly
-        ResponseEntity<String> validationResult = validateTransaction(transactionDetails);
-        if (validationResult != null) {
-            return validationResult;
-        }
-        return transactionRepository.findById(id)
-                .map(transaction -> {
-                    if (!transaction.getUsername().equals(username)) {
-                        return ResponseEntity.status(HttpStatus.FORBIDDEN).body("Forbidden. You do not own this transaction.");
-                    }
-                    transaction.setDescription(transactionDetails.getDescription());
-                    transaction.setAmount(transactionDetails.getAmount());
-                    transaction.setType(transactionDetails.getType());
-                    transaction.setCategory(transactionDetails.getCategory());
-                    transaction.setDate(transactionDetails.getDate());
-                    return ResponseEntity.ok(transactionRepository.save(transaction));
-                })
-                .orElse(ResponseEntity.notFound().build());
+    public ResponseEntity<TransactionResponse> updateTransaction(
+            @PathVariable Long id,
+            @RequestBody TransactionRequest request,
+            HttpSession session
+    ) {
+        String username = sessionAuthService.requireUsername(session);
+        return ResponseEntity.ok(transactionService.updateTransaction(username, id, request));
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<?> deleteTransaction(@PathVariable Long id, HttpSession session) {
-        String username = (String) session.getAttribute("username");
-        if (username == null) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Unauthorized. Please log in.");
-        }
-        return transactionRepository.findById(id)
-                .map(transaction -> {
-                    if (!transaction.getUsername().equals(username)) {
-                        return ResponseEntity.status(HttpStatus.FORBIDDEN).body("Forbidden. You do not own this transaction.");
-                    }
-                    transactionRepository.delete(transaction);
-                    return ResponseEntity.ok().build();
-                })
-                .orElse(ResponseEntity.notFound().build());
+    public ResponseEntity<Void> deleteTransaction(@PathVariable Long id, HttpSession session) {
+        String username = sessionAuthService.requireUsername(session);
+        transactionService.deleteTransaction(username, id);
+        return ResponseEntity.noContent().build();
     }
 }
